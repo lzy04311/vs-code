@@ -1,0 +1,403 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>财富志</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="today-widget">
+        <div class="today-line"><span id="todayEmoji" class="today-emoji">🙂</span><strong id="todayDate">--</strong></div>
+        <div class="today-line"><span id="todayWeek">--</span><span id="todayTime">--:--</span></div>
+      </div>
+      <div class="brand-title">
+        <h1>财富志</h1>
+        <div class="subtitle">把每一笔钱安放到它该去的地方</div>
+      </div>
+      <div class="month-picker">
+        <div class="month-picker-inner">
+          <span class="month-display" id="currentMonthText">----</span>
+          <input type="month" id="currentMonth">
+        </div>
+        <div class="save-status" id="saveStatusText">已保存到本机 · --</div>
+        <button class="btn small ghost top-backup-btn" type="button" data-action="open-view" data-view="data" aria-label="备份">备</button>
+      </div>
+    </header>
+
+    <div id="quickModal" class="quick-modal" aria-hidden="true">
+      <div class="quick-modal-mask" data-quick-close="mask"></div>
+      <div class="quick-modal-panel" role="dialog" aria-modal="true" aria-labelledby="quickModalTitle">
+        <button class="quick-modal-close" type="button" data-quick-close="btn" aria-label="关闭">×</button>
+        <h3 id="quickModalTitle">快捷记录</h3>
+        <form id="quickFormIncome" class="quick-form" data-quick-form="income">
+          <div class="form-grid">
+            <div class="field"><label>日期</label><input type="date" id="quickIncomeDate" required></div>
+            <div class="field"><label>月份</label><input type="month" id="quickIncomeMonth" required></div>
+            <div class="field"><label>收入来源</label><select id="quickIncomeSource" required></select></div>
+            <div class="field"><label>金额</label><input type="number" id="quickIncomeAmount" min="0.01" step="0.01" required></div>
+            <div class="field wide"><label>备注</label><input type="text" id="quickIncomeNote" placeholder="可选"></div>
+          </div>
+          <div class="actions"><button class="btn quick-save quick-save-income" type="submit">保存收入</button></div>
+        </form>
+        <form id="quickFormExpense" class="quick-form" data-quick-form="expense">
+          <div class="form-grid">
+            <div class="field"><label>日期</label><input type="date" id="quickExpenseDate" required></div>
+            <div class="field"><label>月份</label><input type="month" id="quickExpenseMonth" required></div>
+            <div class="field"><label>账户</label><select id="quickExpenseAccount" required></select></div>
+            <div class="field"><label>类别</label><input type="text" id="quickExpenseCategory" required></div>
+            <div class="field"><label>金额</label><input type="number" id="quickExpenseAmount" min="0.01" step="0.01" required></div>
+            <div class="field wide"><label>备注</label><input type="text" id="quickExpenseNote" placeholder="可选"></div>
+          </div>
+          <div class="actions"><button class="btn quick-save quick-save-expense" type="submit">保存花销</button></div>
+        </form>
+        <form id="quickFormInvestment" class="quick-form" data-quick-form="investment">
+          <div class="form-grid">
+            <div class="field"><label>日期</label><input type="date" id="quickInvestmentDate" required></div>
+            <div class="field"><label>月份</label><input type="month" id="quickInvestmentMonth" required></div>
+            <div class="field"><label>账户</label><select id="quickInvestmentAccount" required></select></div>
+            <div class="field"><label>类型</label><select id="quickInvestmentType" required></select></div>
+            <div class="field"><label>金额</label><input type="number" id="quickInvestmentAmount" min="0.01" step="0.01" required></div>
+            <div class="field"><label>产品名称</label><input type="text" id="quickInvestmentProduct" placeholder="可选"></div>
+            <div class="field wide"><label>备注</label><input type="text" id="quickInvestmentNote" placeholder="可选"></div>
+          </div>
+          <div class="actions"><button class="btn quick-save quick-save-investment" type="submit">保存投入</button></div>
+        </form>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="功能导航">
+      <button class="tab active" data-view="dashboard">总览</button>
+      <button class="tab" data-view="assets">资产</button>
+      <button class="tab" data-view="income">进账</button>
+      <button class="tab" data-view="expenses">花销</button>
+      <button class="tab" data-view="investments">投入</button>
+      <button class="tab" data-view="monthly">月账</button>
+      <button class="tab" data-view="accounts">分配</button>
+      <button class="tab" data-view="goals">目标</button>
+    </nav>
+
+    <main>
+      <section id="dashboard" class="view active">
+        <section id="dashboardCockpit" class="dashboard-canvas" aria-label="首页驾驶舱">
+          <aside class="dashboard-left">
+            <article class="cockpit-card cockpit-main dashboard-asset-card">
+              <div class="cockpit-kicker">资产</div>
+              <div class="cockpit-main-asset" id="mainAssetValue">¥0.00</div>
+              <div id="mainSystemStatus" class="cockpit-status">系统正在同步你的资金节奏。</div>
+              <div id="mainAssetTrack" class="main-asset-track"></div>
+            </article>
+          </aside>
+          <section class="dashboard-middle">
+            <div class="dashboard-line-panel" id="dashboardTrendChart"></div>
+          </section>
+          <div class="dashboard-right">
+            <div class="asset-pie-card dashboard-pie-panel">
+              <div class="section-kicker">预算分配图</div>
+              <h2>本月预算如何安放</h2>
+              <div id="budgetPie" class="asset-pie labeled-pie"></div>
+              <div id="budgetLegend" class="asset-legend"></div>
+            </div>
+          </div>
+          <div class="dashboard-lower">
+            <div class="dashboard-lower-combo">
+              <div class="cockpit-quick-actions dashboard-quick-actions" aria-label="快捷记录">
+                <button class="btn quick-btn" type="button" data-quick-action="income">记收</button>
+                <button class="btn quick-btn" type="button" data-quick-action="investment">记投</button>
+                <button class="btn quick-btn" type="button" data-quick-action="expense">记出</button>
+              </div>
+              <div class="asset-pie-card dashboard-pie-panel dashboard-left-asset-pie">
+                <div class="section-kicker">资产构成图</div>
+                <h2>当前资产放在哪里</h2>
+                <div id="assetPie" class="asset-pie labeled-pie"></div>
+                <div id="assetLegend" class="asset-legend"></div>
+              </div>
+            </div>
+            <article class="cockpit-card cockpit-mini dashboard-uniform-card">
+              <div class="cockpit-title">工资状态卡</div>
+              <div class="cockpit-list compact">
+                <div><span>到账状态</span><strong id="salaryStatus">等待填写计划收入</strong></div>
+                <div><span>到账金额</span><strong id="salaryRatio">--</strong></div>
+                <div><span>系统状态</span><strong id="salaryHint">请先填写计划收入。</strong></div>
+              </div>
+            </article>
+            <article class="cockpit-card cockpit-mini dashboard-uniform-card">
+              <div class="cockpit-title">现金流卡</div>
+              <div class="cockpit-list compact">
+                <div><span>本月收入</span><strong id="flowActual">¥0.00</strong></div>
+                <div><span>本月支出</span><strong id="flowExpense">¥0.00</strong></div>
+                <div><span>本月结余</span><strong id="flowSurplus">¥0.00</strong></div>
+              </div>
+            </article>
+            <article class="cockpit-card cockpit-mini dashboard-uniform-card">
+              <div class="cockpit-title">预算卡</div>
+              <div class="cockpit-list compact">
+                <div><span>本月总预算</span><strong id="budgetTotalValue">待填写计划收入</strong></div>
+                <div><span>实际支出</span><strong id="budgetExpenseValue">¥0.00</strong></div>
+                <div><span>预算结余</span><strong id="budgetBalanceValue">待填写计划收入</strong></div>
+              </div>
+            </article>
+          </div>
+        </section>
+        <div class="account-grid dashboard-account-overview" id="accountOverview"></div>
+      </section>
+
+      <section id="assets" class="view">
+        <div class="page-toolbar asset-page-head">
+          <div>
+            <p>记录真实资产快照，看见资产随时间变厚</p>
+          </div>
+          <button class="btn primary small" type="button" data-open-form="snapshot">＋ 记录资产快照</button>
+        </div>
+        <section class="assets-hero-grid">
+          <div id="assetsOverview" class="assets-overview-main"></div>
+          <div class="assets-side-stack">
+            <div id="assetsStatusCard" class="card assets-status-card"></div>
+          </div>
+        </section>
+        <div class="section-title compact">
+          <div>
+            <h2>资产快照记录</h2>
+            <p id="snapshotSummary"></p>
+          </div>
+        </div>
+        <div class="card collapsible-form" id="snapshotFormCard">
+          <div class="section-title compact"><div><h2 id="snapshotFormTitle">新增资产快照</h2><p>一笔快照记录一个账户在某天的真实资产状态。</p></div></div>
+          <form id="snapshotForm">
+            <input type="hidden" id="snapshotId">
+            <div class="form-grid">
+              <div class="field"><label>日期</label><input type="date" id="snapshotDate" required></div>
+              <div class="field"><label>月份</label><input type="month" id="snapshotMonth" required></div>
+              <div class="field"><label>账户</label><select id="snapshotAccount" required></select></div>
+              <div class="field"><label>当前市值</label><input type="number" id="snapshotMarketValue" min="0" step="0.01" required></div>
+              <div class="field"><label>累计本金</label><input type="number" id="snapshotPrincipal" min="0" step="0.01" required></div>
+              <div class="field wide"><label>备注</label><input type="text" id="snapshotNote" placeholder="可选"></div>
+            </div>
+            <div class="actions"><button class="btn primary" type="submit">保存快照</button><button class="btn ghost" type="button" id="cancelSnapshotEdit">取消编辑</button></div>
+          </form>
+        </div>
+        <div class="card assets-trend-card" id="assetsTrendCard"></div>
+        <div class="card-grid" id="snapshotList"></div>
+      </section>
+
+      <section id="income" class="view">
+        <div class="page-toolbar">
+          <div>
+            <h2>收入管理</h2>
+            <p>记录实际到账收入，计划收入在下方单独维护。</p>
+            <div class="module-summary" id="incomeModuleSummary"></div>
+          </div>
+          <button class="btn primary small" type="button" data-open-form="income">＋ 添加收入</button>
+        </div>
+        <div class="card plan-card">
+          <div class="section-title compact">
+            <div>
+              <h2>本月计划收入</h2>
+              <p>计划收入只用于计算预算金额；真实结余仍按收入记录计算。</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>计划收入</label><input type="number" id="plannedIncome" min="0" step="0.01" placeholder="本月计划收入，手动填写"></div>
+            <div class="field"><label>预计发薪日</label><input type="number" id="plannedPayday" min="1" max="31" step="1" value="15"></div>
+            <div class="field"><label>当前月份</label><input type="month" id="planMonth" disabled></div>
+          </div>
+          <div class="actions"><button class="btn primary" type="button" id="saveMonthlyPlan">保存本月计划</button></div>
+        </div>
+        <div class="card income-year-card" id="incomeYearChart"></div>
+        <div class="card collapsible-form" id="incomeFormCard">
+          <div class="section-title compact"><div><h2 id="incomeFormTitle">新增收入</h2><p>日期会自动生成月份，也可以手动改月份。</p></div></div>
+          <form id="incomeForm">
+            <input type="hidden" id="incomeId">
+            <div class="form-grid">
+              <div class="field"><label>日期</label><input type="date" id="incomeDate" required></div>
+              <div class="field"><label>月份</label><input type="month" id="incomeMonth" required></div>
+              <div class="field"><label>收入来源</label><select id="incomeSource" required></select></div>
+              <div class="field"><label>金额</label><input type="number" id="incomeAmount" min="0.01" step="0.01" required></div>
+              <div class="field wide"><label>备注</label><input type="text" id="incomeNote" placeholder="可选"></div>
+            </div>
+            <div class="actions"><button class="btn primary" type="submit">保存收入</button><button class="btn ghost" type="button" id="cancelIncomeEdit">取消编辑</button></div>
+          </form>
+        </div>
+        <div class="section-title compact"><div><h2>收入记录</h2><p id="incomeSummary"></p></div></div>
+        <div class="card-grid" id="incomeList"></div>
+      </section>
+
+      <section id="accounts" class="view">
+        <div class="page-toolbar">
+          <div>
+            <h2>账户/预算</h2>
+            <p>用账户卡片管理预算比例、资产属性和目标金额。</p>
+            <div class="module-summary" id="accountModuleSummary"></div>
+          </div>
+          <button class="btn primary small" type="button" data-open-form="account">＋ 添加账户</button>
+        </div>
+        <div class="card collapsible-form" id="accountFormCard">
+          <div class="section-title compact"><div><h2 id="accountFormTitle">新增账户</h2><p>预算、资产、目标都在这里配置。</p></div></div>
+          <form id="accountForm">
+            <input type="hidden" id="accountId">
+            <div class="form-grid">
+              <div class="field"><label>账户名称</label><input type="text" id="accountName" required></div>
+              <div class="field"><label>账户类型</label><select id="accountType" required></select></div>
+              <div class="field"><label>预算比例 %</label><input type="number" id="accountBudgetPercent" min="0" step="0.1"></div>
+              <div class="field"><label>目标金额</label><input type="number" id="accountTarget" min="0" step="0.01" placeholder="可选"></div>
+              <label class="check-field"><input type="checkbox" id="accountFixed"> 每月固定比例</label>
+              <label class="check-field"><input type="checkbox" id="accountExpense"> 计入支出</label>
+              <label class="check-field"><input type="checkbox" id="accountAsset"> 计入资产</label>
+              <div class="field wide"><label>备注</label><input type="text" id="accountNote" placeholder="可选"></div>
+            </div>
+            <div class="actions"><button class="btn primary" type="submit">保存账户</button><button class="btn ghost" type="button" id="cancelAccountEdit">取消编辑</button></div>
+          </form>
+        </div>
+        <div id="budgetPercentSummary" class="notice"></div>
+        <div class="card-grid" id="accountList"></div>
+      </section>
+
+      <section id="expenses" class="view">
+        <div class="page-toolbar">
+          <div>
+            <h2>支出记录</h2>
+            <p>把每一笔消费放回对应账户，方便看预算进度。</p>
+            <div class="module-summary" id="expenseModuleSummary"></div>
+          </div>
+          <div class="view-switch" id="expenseViewSwitch">
+            <button class="btn small ghost active" type="button" data-action="set-expense-view" data-view-mode="list">列表</button>
+            <button class="btn small ghost" type="button" data-action="set-expense-view" data-view-mode="calendar">月历</button>
+          </div>
+          <button class="btn primary small" type="button" data-open-form="expense">＋ 添加支出</button>
+        </div>
+        <div class="card collapsible-form" id="expenseFormCard">
+          <div class="section-title compact"><div><h2 id="expenseFormTitle">新增支出</h2><p>支出会自动汇总到对应账户。</p></div></div>
+          <form id="expenseForm">
+            <input type="hidden" id="expenseId">
+            <div class="form-grid">
+              <div class="field"><label>日期</label><input type="date" id="expenseDate" required></div>
+              <div class="field"><label>月份</label><input type="month" id="expenseMonth" required></div>
+              <div class="field"><label>账户</label><select id="expenseAccount" required></select></div>
+              <div class="field"><label>类别</label><input type="text" id="expenseCategory" placeholder="餐饮、交通等" required></div>
+              <div class="field"><label>金额</label><input type="number" id="expenseAmount" min="0.01" step="0.01" required></div>
+              <div class="field wide"><label>备注</label><input type="text" id="expenseNote" placeholder="可选"></div>
+            </div>
+            <div class="actions"><button class="btn primary" type="submit">保存支出</button><button class="btn ghost" type="button" id="cancelExpenseEdit">取消编辑</button></div>
+          </form>
+        </div>
+        <div class="section-title compact"><div><h2>支出记录</h2><p id="expenseSummary"></p></div></div>
+        <div id="expenseListWrap">
+          <div class="card-grid" id="expenseList"></div>
+        </div>
+        <div id="expenseCalendarWrap" class="expense-calendar-wrap"></div>
+      </section>
+
+      <section id="investments" class="view">
+        <div class="page-toolbar">
+          <div>
+            <h2>投资/储蓄</h2>
+            <p>记录转入、转出、储蓄和投资动作。</p>
+            <div class="module-summary" id="investmentModuleSummary"></div>
+          </div>
+          <button class="btn primary small" type="button" data-open-form="investment">＋ 添加投资/储蓄</button>
+        </div>
+        <div class="card collapsible-form" id="investmentFormCard">
+          <div class="section-title compact"><div><h2 id="investmentFormTitle">新增投资/储蓄</h2><p>投资、储蓄、转入增加余额；转出减少余额。</p></div></div>
+          <form id="investmentForm">
+            <input type="hidden" id="investmentId">
+            <div class="form-grid">
+              <div class="field"><label>日期</label><input type="date" id="investmentDate" required></div>
+              <div class="field"><label>月份</label><input type="month" id="investmentMonth" required></div>
+              <div class="field"><label>账户</label><select id="investmentAccount" required></select></div>
+              <div class="field"><label>类型</label><select id="investmentType" required></select></div>
+              <div class="field"><label>金额</label><input type="number" id="investmentAmount" min="0.01" step="0.01" required></div>
+              <div class="field"><label>产品名称</label><input type="text" id="investmentProduct" placeholder="可选"></div>
+              <div class="field wide"><label>备注</label><input type="text" id="investmentNote" placeholder="可选"></div>
+            </div>
+            <div class="actions"><button class="btn primary" type="submit">保存记录</button><button class="btn ghost" type="button" id="cancelInvestmentEdit">取消编辑</button></div>
+          </form>
+        </div>
+        <div class="section-title compact"><div><h2>投资/储蓄记录</h2><p id="investmentSummary"></p></div></div>
+        <div class="card-grid" id="investmentList"></div>
+      </section>
+
+      <section id="monthly" class="view">
+        <div id="monthlyReport" class="monthly-report card">
+          <div class="monthly-report-head">
+            <div>
+              <div class="section-kicker">月度资金报告</div>
+              <h2 id="monthlyReportTitle">---- -- 月度资金报告</h2>
+            </div>
+            <span id="monthlyReportStatus" class="status-pill">持续观察</span>
+          </div>
+          <div class="monthly-report-grid">
+            <div><span>本月实际收入</span><strong id="mrIncome">¥0.00</strong></div>
+            <div><span>本月支出</span><strong id="mrExpense">¥0.00</strong></div>
+            <div><span>本月投入/储蓄</span><strong id="mrInvestment">¥0.00</strong></div>
+            <div><span>本月结余</span><strong id="mrSurplus">¥0.00</strong></div>
+            <div><span>月末总资产</span><strong id="mrAsset">¥0.00</strong></div>
+            <div><span>工资到账状态</span><strong id="mrSalary">等待填写计划收入</strong></div>
+            <div><span>系统状态判断</span><strong id="mrSystem">持续观察</strong></div>
+          </div>
+          <div id="mrSummary" class="monthly-report-summary">本月数据还不完整，继续记录后再判断。</div>
+          <div class="monthly-mini-grid">
+            <article class="card monthly-mini-card">
+              <h3>收入执行</h3>
+              <p id="mrIncomeExec">计划收入：待填写计划收入｜实际收入：¥0.00｜到账比例：--</p>
+            </article>
+            <article class="card monthly-mini-card">
+              <h3>预算执行</h3>
+              <p id="mrBudgetExec">总预算：待填写计划收入｜总支出：¥0.00｜预算结余：待填写计划收入</p>
+            </article>
+            <article class="card monthly-mini-card">
+              <h3>资产动作</h3>
+              <p id="mrAssetExec">本月投入/储蓄：¥0.00｜资产账户数量：0｜目标推进数量：0</p>
+            </article>
+          </div>
+        </div>
+        <div class="grid stats" id="monthlyStats"></div>
+        <div class="section-title"><div><h2>账户月度明细</h2><p>按当前月份自动汇总预算、实际使用和资产变化。</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>账户</th><th>类型</th><th>预算比例</th><th>按收入计算的预算金额</th><th>实际使用</th><th>结余</th><th>投资/储蓄净额</th><th>当前金额</th></tr></thead><tbody id="monthlyTable"></tbody></table></div>
+      </section>
+
+      <section id="goals" class="view">
+        <div class="section-title compact"><div><h2>目标进度</h2><p>给账户设置目标金额后，这里会显示完成百分比和差额。</p></div></div>
+        <div class="account-grid" id="goalList"></div>
+      </section>
+
+      <section id="rules" class="view hidden-view">
+        <div class="card"><div class="section-title compact"><div><h2>规则说明</h2><p>这里是你自己的资金使用规则，会自动保存。</p></div></div><textarea id="rulesText"></textarea><div class="actions"><button class="btn primary" id="saveRules">保存规则</button></div></div>
+      </section>
+
+      <section id="data" class="view">
+        <div class="card data-center-head">
+          <h2>本地数据安全中心</h2>
+          <p class="subtitle">数据保存在当前浏览器 localStorage 中。建议每周导出一次 JSON 备份。导入会覆盖当前本地数据，请确认文件无误。</p>
+          <div class="notice data-save-note">最近保存时间：<strong id="dataLastSavedText">--</strong></div>
+        </div>
+        <div class="data-actions">
+          <div class="card data-card">
+            <h2>导出数据</h2>
+            <p class="subtitle">导出完整 JSON，可用于备份或换电脑。</p>
+            <button class="btn primary" id="exportData">导出数据为 JSON</button>
+          </div>
+          <div class="card data-card import-card">
+            <h2>导入备份</h2>
+            <p class="subtitle">选择之前导出的 JSON 文件，将覆盖当前浏览器中的本地数据。</p>
+            <div class="notice import-warning">导入前系统会先自动导出当前数据作为备份。</div>
+            <input type="file" id="importFile" accept="application/json,.json">
+            <div class="actions"><button class="btn primary" id="importData">导入 JSON 数据</button></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>通用个人资金管理网页 App · 本地版</footer>
+  </div>
+  <script src="scripts/app-state.js"></script>
+  <script src="scripts/app-calculations.js"></script>
+  <script src="scripts/app-render-core.js"></script>
+  <script src="scripts/app-render-dashboard.js"></script>
+  <script src="scripts/app-render-records.js"></script>
+  <script src="scripts/app-render-assets.js"></script>
+  <script src="scripts/app-render-monthly.js"></script>
+  <script src="scripts/app-actions.js"></script>
+</body>
+</html>

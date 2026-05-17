@@ -1,0 +1,13 @@
+.superpowers/
+.claude/settings.local.json
+
+*.log
+*.tmp
+*.bak
+*.backup
+
+money-os-backup_*.json
+money-os-backup-before-import_*.json
+
+.DS_Store
+Thumbs.db

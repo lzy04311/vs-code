@@ -1,0 +1,127 @@
+﻿.grid { display: grid; gap: 16px; }
+.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card, .account-card, .record-card, .table-wrap { background: rgba(255,253,247,.92); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.card { padding: 16px; }
+.stat { min-height: 126px; padding: 16px; }
+.stat .label { color: var(--muted); font-size: .82rem; font-weight: 600; }
+.stat .value { margin-top: 8px; color: var(--text); font-size: clamp(1.42rem, 2.2vw, 2rem); font-weight: 800; overflow-wrap: anywhere; }
+.stat .hint { margin-top: 8px; color: var(--muted); font-size: .82rem; }
+.stat-details { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.stat-detail { padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-md); background: rgba(255,253,247,.72); }
+.stat-detail span { display: block; color: var(--muted); font-size: .76rem; font-weight: 600; }
+.stat-detail strong { display: block; margin-top: 4px; color: var(--text); overflow-wrap: anywhere; }
+.positive { color: var(--success) !important; }
+.negative { color: var(--danger) !important; }
+.warning { color: var(--warning) !important; }
+.cockpit-card {
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  background: linear-gradient(145deg, rgba(255,253,247,.98), rgba(255,248,236,.94));
+}
+.cockpit-main {
+  min-height: 0;
+  padding: 20px 16px;
+  text-align: center;
+  background: linear-gradient(145deg, #FFF7E8, #FFEACE);
+  box-shadow: var(--shadow-sm);
+}
+.cockpit-mini {
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(145deg, rgba(255,253,247,.98), rgba(255,249,239,.9));
+}
+.cockpit-list.compact { margin-top: 12px; gap: 8px; }
+.cockpit-list.compact div { padding: 8px 0; }
+.cockpit-list.compact span { font-size: .76rem; }
+.cockpit-list.compact strong { font-size: .94rem; }
+.cockpit-kicker {
+  color: var(--primary);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-align: center;
+}
+.cockpit-main-asset {
+  margin-top: 8px;
+  font-size: clamp(2rem, 4.8vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text);
+  text-align: center;
+  letter-spacing: -0.01em;
+}
+.cockpit-main-metrics {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.cockpit-main-metrics div {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(255,253,247,.78);
+}
+.cockpit-main-metrics span {
+  display: block;
+  font-size: .76rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.cockpit-main-metrics strong {
+  display: block;
+  margin-top: 4px;
+  font-size: .95rem;
+  color: var(--text);
+  font-weight: 700;
+}
+.cockpit-status {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(234,216,190,.72);
+  background: rgba(255,253,247,.58);
+  color: var(--muted);
+  font-size: .86rem;
+  font-weight: 600;
+  text-align: center;
+}
+.main-action-tips {
+  margin-top: 8px;
+  display: grid;
+  gap: 8px;
+}
+.action-tip-item {
+  display: block;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(234,216,190,.85);
+  background: rgba(255,253,247,.8);
+  color: #7F6249;
+  font-size: .82rem;
+  font-weight: 600;
+}
+.main-asset-track {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.today-suggest-inline {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(138, 115, 94, .3);
+}
+.today-suggest-label {
+  display: inline-block;
+  color: #8F6E53;
+  font-size: .76rem;
+  font-weight: 600;
+  text-align: center;
+}
+.today-suggest-inline .cockpit-hint {
+  margin-top: 4px;
+  font-size: .82rem;
+  text-align: center;
+}
+
